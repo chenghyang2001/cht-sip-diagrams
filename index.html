@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHT SIP Trunk 開通 — 20 種 Mermaid 圖表合輯</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Segoe UI","Microsoft JhengHei",sans-serif; background:#0f172a; color:#e2e8f0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  #header { padding:10px 16px; background:#1e293b; border-bottom:1px solid #334155; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  #header h1 { font-size:15px; font-weight:600; color:#38bdf8; }
+  #header .meta { font-size:13px; color:#94a3b8; }
+  #header .hint { font-size:12px; color:#64748b; margin-left:auto; }
+  #viewer { flex:1; position:relative; overflow:hidden; cursor:grab; background:#0b1220; }
+  #viewer.grabbing { cursor:grabbing; }
+  #img { position:absolute; top:0; left:0; transform-origin:0 0; user-select:none; -webkit-user-drag:none; }
+  #badge { position:absolute; top:10px; right:12px; background:rgba(15,23,42,0.85); padding:3px 8px; border-radius:4px; font-size:12px; color:#7dd3fc; }
+  .arrow { position:absolute; top:50%; transform:translateY(-50%); background:rgba(30,41,59,0.8); border:1px solid #475569; color:#e2e8f0; width:42px; height:60px; font-size:24px; cursor:pointer; border-radius:6px; z-index:5; }
+  .arrow:hover { background:#334155; }
+  #prev { left:12px; } #next { right:12px; }
+  #nav { padding:8px 16px; background:#1e293b; border-top:1px solid #334155; display:flex; align-items:center; gap:10px; justify-content:center; flex-wrap:wrap; }
+  #nav button { background:#334155; border:1px solid #475569; color:#e2e8f0; padding:5px 12px; border-radius:4px; cursor:pointer; font-size:13px; }
+  #nav button:hover { background:#475569; }
+  #nav button:disabled { opacity:0.4; cursor:not-allowed; }
+  #counter { font-size:13px; color:#cbd5e1; min-width:120px; text-align:center; }
+  #speed-select { background:#334155; border:1px solid #475569; color:#e2e8f0; padding:4px 8px; border-radius:4px; font-size:13px; cursor:pointer; }
+  #speed-select:focus { outline:none; border-color:#a78bfa; }
+  #speed-select option:checked { background:#3730a3; }
+  #btn-play { min-width:88px; }
+  #btn-play.playing { background:#7c3aed; color:#fff; }
+  #thumbs { display:flex; gap:6px; padding:8px 12px; background:#0b1220; border-top:1px solid #334155; overflow-x:auto; }
+  #thumbs img { height:54px; border:2px solid transparent; border-radius:4px; cursor:pointer; opacity:0.6; flex-shrink:0; }
+  #thumbs img.active { border-color:#38bdf8; opacity:1; }
+</style>
+</head>
+<body>
+  <div id="header">
+    <h1>CHT SIP Trunk 開通</h1>
+    <span class="meta">20 種 Mermaid 圖表合輯</span>
+    <span class="hint">← → 換圖 · 滾輪縮放 · 拖曳平移 · 雙擊還原 · Space 播放/暫停</span>
+  </div>
+  <div id="viewer">
+    <img id="img" alt="">
+    <span id="badge">100%</span>
+    <button class="arrow" id="prev">‹</button>
+    <button class="arrow" id="next">›</button>
+  </div>
+  <div id="nav">
+    <button id="btn-prev">◄ 上一張</button>
+    <span id="counter">1 / 20</span>
+    <button id="btn-next">下一張 ►</button>
+    <select id="speed-select">
+      <option value="5000">5 秒</option>
+      <option value="10000" selected>10 秒</option>
+      <option value="15000">15 秒</option>
+      <option value="20000">20 秒</option>
+      <option value="30000">30 秒</option>
+    </select>
+    <button id="btn-play">▶ 自動播放</button>
+  </div>
+  <div id="thumbs"></div>
+<script>
+const IMAGES = [
+  { file: "png/01_開通流程_流程圖.png", label: "01 開通流程 流程圖" },
+  { file: "png/02_SIP外撥訊令_時序圖.png", label: "02 SIP外撥訊令 時序圖" },
+  { file: "png/03_對接狀態機_狀態圖.png", label: "03 對接狀態機 狀態圖" },
+  { file: "png/04_工程師上線_使用者旅程.png", label: "04 工程師上線 使用者旅程" },
+  { file: "png/05_切換SIP分支_開發分支圖.png", label: "05 切換SIP分支 開發分支圖" },
+  { file: "png/06_系統元件類別_類別圖.png", label: "06 系統元件類別 類別圖" },
+  { file: "png/07_資料實體關聯_ER圖.png", label: "07 資料實體關聯 ER圖" },
+  { file: "png/08_端到端系統架構_系統架構圖.png", label: "08 端到端系統架構 系統架構圖" },
+  { file: "png/09_參數六分組_區塊圖.png", label: "09 參數六分組 區塊圖" },
+  { file: "png/10_BYOC對接拓樸_雲端架構圖.png", label: "10 BYOC對接拓樸 雲端架構圖" },
+  { file: "png/11_開通任務看板_看板.png", label: "11 開通任務看板 看板" },
+  { file: "png/12_對接需求_需求圖.png", label: "12 對接需求 需求圖" },
+  { file: "png/13_開通時程_甘特圖.png", label: "13 開通時程 甘特圖" },
+  { file: "png/14_專案里程碑_時間軸.png", label: "14 專案里程碑 時間軸" },
+  { file: "png/15_參數與Blocker分類_心智圖.png", label: "15 參數與Blocker分類 心智圖" },
+  { file: "png/16_參數風險象限_四象限.png", label: "16 參數風險象限 四象限" },
+  { file: "png/17_開通流程資源流向_桑基圖.png", label: "17 開通流程資源流向 桑基圖" },
+  { file: "png/18_六組參數數量_長條圖.png", label: "18 六組參數數量 長條圖" },
+  { file: "png/19_六組參數占比_圓餅圖.png", label: "19 六組參數占比 圓餅圖" },
+  { file: "png/20_addwii平台整合生態_平台整合圖.png", label: "20 addwii平台整合生態 平台整合圖" }
+];
+const viewer = document.getElementById('viewer');
+const img = document.getElementById('img');
+const badge = document.getElementById('badge');
+const counter = document.getElementById('counter');
+const thumbs = document.getElementById('thumbs');
+let curIdx = 0, scale = 1, tx = 0, ty = 0;
+
+function applyTransform() {
+  img.style.transform = `matrix(${scale},0,0,${scale},${tx},${ty})`;
+  badge.textContent = Math.round(scale * 100) + '%';
+}
+function fitImage() {
+  const PAD = 24;
+  scale = Math.min((viewer.clientWidth - PAD*2) / img.naturalWidth,
+                   (viewer.clientHeight - PAD*2) / img.naturalHeight);
+  tx = (viewer.clientWidth  - img.naturalWidth  * scale) / 2;
+  ty = (viewer.clientHeight - img.naturalHeight * scale) / 2;
+  applyTransform();
+}
+function loadImage(idx) {
+  curIdx = idx;
+  img.onload = fitImage;
+  img.src = IMAGES[idx].file;
+  counter.textContent = `${idx+1} / ${IMAGES.length}`;
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === IMAGES.length - 1;
+  [...thumbs.children].forEach((t,i) => t.classList.toggle('active', i === idx));
+  const at = thumbs.children[idx];
+  if (at) at.scrollIntoView({inline:'center', behavior:'smooth'});
+}
+IMAGES.forEach((im,i) => {
+  const t = document.createElement('img');
+  t.src = im.file; t.title = im.label;
+  t.onclick = () => loadImage(i);
+  thumbs.appendChild(t);
+});
+document.getElementById('btn-prev').onclick = () => loadImage(Math.max(0, curIdx-1));
+document.getElementById('btn-next').onclick = () => loadImage(Math.min(IMAGES.length-1, curIdx+1));
+document.getElementById('prev').onclick = () => loadImage(Math.max(0, curIdx-1));
+document.getElementById('next').onclick = () => loadImage(Math.min(IMAGES.length-1, curIdx+1));
+
+viewer.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.13 : 1/1.13;
+  const newScale = Math.min(Math.max(scale*factor, 0.1), 25);
+  const vr = viewer.getBoundingClientRect();
+  const cx = e.clientX - vr.left, cy = e.clientY - vr.top;
+  tx = cx - (cx - tx) * (newScale/scale);
+  ty = cy - (cy - ty) * (newScale/scale);
+  scale = newScale; applyTransform();
+}, { passive:false });
+
+let dragging=false, sx=0, sy=0;
+viewer.addEventListener('mousedown', e => { dragging=true; sx=e.clientX-tx; sy=e.clientY-ty; viewer.classList.add('grabbing'); });
+window.addEventListener('mousemove', e => { if(dragging){ tx=e.clientX-sx; ty=e.clientY-sy; applyTransform(); } });
+window.addEventListener('mouseup', () => { dragging=false; viewer.classList.remove('grabbing'); });
+viewer.addEventListener('dblclick', fitImage);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') loadImage(Math.max(0, curIdx-1));
+  else if (e.key === 'ArrowRight') loadImage(Math.min(IMAGES.length-1, curIdx+1));
+});
+
+let autoInterval = null;
+const btnPlay = document.getElementById('btn-play');
+const speedSelect = document.getElementById('speed-select');
+function autoNext() {
+  if (curIdx < IMAGES.length - 1) loadImage(curIdx + 1);
+  else { stopAuto(); loadImage(0); }
+}
+function stopAuto() {
+  clearInterval(autoInterval); autoInterval = null;
+  btnPlay.textContent = '▶ 自動播放'; btnPlay.classList.remove('playing');
+}
+btnPlay.onclick = () => {
+  if (autoInterval) stopAuto();
+  else {
+    autoInterval = setInterval(autoNext, parseInt(speedSelect.value));
+    btnPlay.textContent = '⏸ 暫停'; btnPlay.classList.add('playing');
+  }
+};
+speedSelect.addEventListener('change', () => {
+  if (autoInterval) { clearInterval(autoInterval); autoInterval = setInterval(autoNext, parseInt(speedSelect.value)); }
+});
+document.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); btnPlay.click(); } });
+
+window.addEventListener('resize', fitImage);
+loadImage(0);
+</script>
+</body>
+</html>
